@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Control de Producción</title>
+  <style>
+    body {
+      background-color: lightblue;
+      font-family: Arial, Helvetica, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 24px;
+    }
+    h1 { color: darkblue; margin-top: 10px; }
+    .resultado {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: inline-block;
+      text-align: left;
+      white-space: pre-line;
+    }
+    .bajo { background-color: #ffd1d1; color: #111; }
+    .aceptable { background-color: #ffe9b6; color: #111; }
+    .excelente { background-color: #bff5c4; color: #111; }
+  </style>
+</head>
+<body>
+
+<h1>Control de Producción</h1>
+
+<script>
+
+  const nombre = prompt("Ingresa el nombre del operario:");
+  if (nombre === null) throw new Error("Operación cancelada");
+
+  const tipo = parseInt(prompt("Elige el tipo de producto:\n1. Componente A\n2. Componente B\n3. Componente C"), 10);
+  if (!tipo || tipo < 1 || tipo > 3) {
+    alert("Opción inválida");
+    throw new Error("Tipo inválido");
+  }
+
+  const producciones = [];
+  do {
+    const piezasStr = prompt("Cantidad de piezas producidas hoy:");
+    if (piezasStr === null) break;
+
+    const piezas = parseInt(piezasStr, 10);
+
+    // validación solo con parseInt
+    if (!piezas && piezas !== 0) {
+      alert("Ingresa un número válido (>= 0)");
+      continue;
+    }
+    if (piezas < 0) {
+      alert("El número no puede ser negativo");
+      continue;
+    }
+
+    producciones.push(piezas);
+  } while (confirm("¿Deseas registrar otro día?"));
+
+  if (producciones.length === 0) {
+    alert("No se registraron días de producción.");
+    throw new Error("Sin datos");
+  }
+
+  let costoUnitario = 0;
+  let nombreProducto = "";
+  switch (tipo) {
+    case 1: costoUnitario = 5000;  nombreProducto = "Componente A"; break;
+    case 2: costoUnitario = 7000;  nombreProducto = "Componente B"; break;
+    case 3: costoUnitario = 10000; nombreProducto = "Componente C"; break;
+  }
+
+  const totalPiezas = producciones.reduce((a,b) => a + b, 0);
+  const costoTotal = totalPiezas * costoUnitario;
+
+  let rendimiento = "";
+  let clase = "";
+  if (totalPiezas < 50) {
+    rendimiento = "bajo"; clase = "bajo";
+  } else if (totalPiezas <= 100) {
+    rendimiento = "aceptable"; clase = "aceptable";
+  } else {
+    rendimiento = "excelente"; clase = "excelente";
+  }
+
+  const nf = new Intl.NumberFormat("es-CO");
+
+  let lineas = [];
+  lineas.push("operario: " + (nombre || "").toLowerCase());
+  lineas.push("producto: " + nombreProducto.toLowerCase());
+  for (let i = 0; i < producciones.length; i++) {
+    lineas.push("dia " + (i + 1) + ": " + producciones[i] + " piezas");
+  }
+  lineas.push("total de piezas: " + totalPiezas);
+  lineas.push("costo unitario: " + nf.format(costoUnitario));
+  lineas.push("costo total: " + nf.format(costoTotal));
+  lineas.push("rendimiento: " + rendimiento);
+
+  document.write(`
+    <div class="resultado ${clase}">
+      ${lineas.join("\n")}
+    </div>
+  `);
+</script>
+
+</body>
+</html>
